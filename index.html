@@ -1,81 +1,548 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <title>Short-Stay Voorstel Generator</title>
-    <style>
-        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; background-color: #f4f4f9; }
-        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: bold; margin-bottom: 5px; }
-        input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        textarea { width: 100%; height: 250px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical; }
-        button { background-color: #0056b3; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button:hover { background-color: #004494; }
-        .checkbox-group { margin-bottom: 10px; }
-        .checkbox-group input { margin-right: 10px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voorstel Generator – Short Stay</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f7f5f0;
+      --white: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #6b6b6b;
+      --border: #e0ddd8;
+      --accent: #2a4a7f;
+      --accent-light: #eef1f8;
+      --success: #2d7a4f;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    header p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(42,74,127,0.08);
+    }
+
+    /* Apartment checkbox grid */
+    .apt-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .apt-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .apt-item:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .apt-item.selected {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .apt-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .apt-info {
+      flex: 1;
+    }
+
+    .apt-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .apt-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .apt-price {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #1e3a6e; }
+
+    .btn-secondary {
+      background: var(--cream);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #eeecea; }
+
+    .btn-copy {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-copy:hover { background: #235f3d; }
+
+    /* Output area */
+    .output-area {
+      display: none;
+    }
+
+    .output-area.visible {
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      height: 320px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--cream);
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(42,74,127,0.08);
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .copy-confirm {
+      font-size: 0.82rem;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .copy-confirm.show { opacity: 1; }
+
+    .empty-warning {
+      font-size: 0.85rem;
+      color: #b44;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Voorstel Generator</h2>
+<div class="wrapper">
 
+  <header>
+    <h1>Voorstel Generator</h1>
+    <p>Selecteer appartementen en genereer direct een professionele aanbiedingsmail.</p>
+  </header>
+
+  <!-- Step 1: Recipient -->
+  <div class="card">
+    <h2>Ontvanger</h2>
     <div class="form-group">
-        <label>Naam ontvanger (bijv. de agent):</label>
-        <input type="text" id="naamOntvanger" placeholder="Beste...">
+      <label class="field-label">Naam ontvanger (bijv. relocatie agent)</label>
+      <input type="text" id="naamOntvanger" placeholder="Bijv. Lisa van der Berg">
     </div>
-
     <div class="form-group">
-        <label>Selecteer de beschikbare appartementen:</label>
-        
-        <div class="checkbox-group">
-            <input type="checkbox" id="apt1" value="beethoven"> 
-            <label for="apt1" style="display:inline;">Studio Beethovenstraat 41C (Vul prijs in: € <input type="text" id="prijs1" style="width: 60px; padding: 2px;">)</label>
-        </div>
-        
-        <div class="checkbox-group">
-            <input type="checkbox" id="apt2" value="zuidas"> 
-            <label for="apt2" style="display:inline;">Appartement Zuidas 2B (Voorbeeld 2)</label>
-        </div>
+      <label class="field-label">Naam afzender / bedrijf</label>
+      <input type="text" id="naamAfzender" placeholder="Bijv. Amsterdam Short Stay BV">
     </div>
+  </div>
 
-    <button onclick="genereerEmail()">Maak Voorstel E-mail</button>
+  <!-- Step 2: Apartments -->
+  <div class="card">
+    <h2>Beschikbare Appartementen</h2>
+    <div class="apt-grid" id="aptGrid">
 
-    <div class="form-group" style="margin-top: 20px;">
-        <label>Jouw gegenereerde e-mail:</label>
-        <textarea id="emailOutput"></textarea>
-        <button onclick="kopieerTekst()" style="background-color: #28a745;">Kopieer Tekst</button>
+      <label class="apt-item" id="lbl-apt1">
+        <input type="checkbox" id="apt1" onchange="toggleSelect('lbl-apt1')">
+        <div class="apt-info">
+          <div class="apt-name">Studio De Pijp – Van Woustraat</div>
+          <div class="apt-sub">40m² · Recently renovated, air conditioning</div>
+        </div>
+        <div class="apt-price">€ 165 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt2">
+        <input type="checkbox" id="apt2" onchange="toggleSelect('lbl-apt2')">
+        <div class="apt-info">
+          <div class="apt-name">Appartement Oud-Zuid – Museumkwartier</div>
+          <div class="apt-sub">70m² · 1-bedroom, near Vondelpark</div>
+        </div>
+        <div class="apt-price">€ 195 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt3">
+        <input type="checkbox" id="apt3" onchange="toggleSelect('lbl-apt3')">
+        <div class="apt-info">
+          <div class="apt-name">Studio Jordaan – Prinsengracht</div>
+          <div class="apt-sub">38m² · Canal-side, stylishly furnished</div>
+        </div>
+        <div class="apt-price">€ 175 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt4">
+        <input type="checkbox" id="apt4" onchange="toggleSelect('lbl-apt4')">
+        <div class="apt-info">
+          <div class="apt-name">Appartement Oost – Amsterdam Oost</div>
+          <div class="apt-sub">65m² · 1-bedroom, balcony & workspace</div>
+        </div>
+        <div class="apt-price">€ 160 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt5">
+        <input type="checkbox" id="apt5" onchange="toggleSelect('lbl-apt5')">
+        <div class="apt-info">
+          <div class="apt-name">Studio Westerpark – Houthavens</div>
+          <div class="apt-sub">42m² · New build, floor heating, fiber</div>
+        </div>
+        <div class="apt-price">€ 170 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt6">
+        <input type="checkbox" id="apt6" onchange="toggleSelect('lbl-apt6')">
+        <div class="apt-info">
+          <div class="apt-name">Appartement Centrum – Nieuwmarkt</div>
+          <div class="apt-sub">58m² · 1-bedroom, historic building</div>
+        </div>
+        <div class="apt-price">€ 185 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt7">
+        <input type="checkbox" id="apt7" onchange="toggleSelect('lbl-apt7')">
+        <div class="apt-info">
+          <div class="apt-name">Studio Zuid-As – Gustav Mahlerlaan</div>
+          <div class="apt-sub">45m² · High-end, gym access, concierge</div>
+        </div>
+        <div class="apt-price">€ 190 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt8">
+        <input type="checkbox" id="apt8" onchange="toggleSelect('lbl-apt8')">
+        <div class="apt-info">
+          <div class="apt-name">Appartement IJburg – Waterzicht</div>
+          <div class="apt-sub">75m² · 2-bedroom, water view, family-friendly</div>
+        </div>
+        <div class="apt-price">€ 155 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt9">
+        <input type="checkbox" id="apt9" onchange="toggleSelect('lbl-apt9')">
+        <div class="apt-info">
+          <div class="apt-name">Studio Sloterdijk – Zakelijk</div>
+          <div class="apt-sub">35m² · Direct train to Schiphol & centre</div>
+        </div>
+        <div class="apt-price">€ 145 / night</div>
+      </label>
+
+      <label class="apt-item" id="lbl-apt10">
+        <input type="checkbox" id="apt10" onchange="toggleSelect('lbl-apt10')">
+        <div class="apt-info">
+          <div class="apt-name">Appartement Amstel – Rivierzijde</div>
+          <div class="apt-sub">68m² · 1-bedroom, river view, balcony</div>
+        </div>
+        <div class="apt-price">€ 180 / night</div>
+      </label>
+
     </div>
+    <p class="empty-warning" id="emptyWarning">Selecteer minimaal één appartement om een voorstel te genereren.</p>
+  </div>
+
+  <!-- Generate button -->
+  <div class="actions">
+    <button class="btn btn-primary" onclick="genereerEmail()">Genereer Voorstel</button>
+    <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+  </div>
+
+  <!-- Output -->
+  <div class="card output-area" id="outputArea" style="margin-top: 20px;">
+    <h2>Gegenereerde E-mail</h2>
+    <textarea id="emailOutput" readonly></textarea>
+    <div class="copy-row">
+      <button class="btn btn-copy" onclick="kopieerTekst()">Kopieer Tekst</button>
+      <span class="copy-confirm" id="copyConfirm">✓ Gekopieerd naar klembord</span>
+    </div>
+  </div>
+
 </div>
 
 <script>
-    function genereerEmail() {
-        const naam = document.getElementById('naamOntvanger').value || 'Relocatie Agent';
-        let emailTekst = ⁠ Beste ${naam},\n\nBedankt voor de aanvraag. Ik heb de beschikbaarheid nagekeken en we hebben de volgende uitstekende opties beschikbaar voor deze periode:\n\n ⁠;
+  const apartments = {
+    apt1: {
+      num: 1,
+      title: "Studio Van Woustraat",
+      area: "De Pijp",
+      rate: "€ 165",
+      size: "40sqm, fully furnished.",
+      location: "Lively De Pijp area, close to public transport.",
+      highlights: "Recently renovated, air conditioning, fast Wi-Fi.",
+    },
+    apt2: {
+      num: 2,
+      title: "Apartment Museumkwartier",
+      area: "Oud-Zuid",
+      rate: "€ 195",
+      size: "70sqm, 1-bedroom apartment.",
+      location: "Walking distance to Museumplein and Vondelpark.",
+      highlights: "Quiet street, high ceilings, weekly cleaning included.",
+    },
+    apt3: {
+      num: 3,
+      title: "Studio Prinsengracht",
+      area: "Jordaan",
+      rate: "€ 175",
+      size: "38sqm, stylishly furnished.",
+      location: "Canal-side location in the Jordaan.",
+      highlights: "Bright interior, modern bathroom, fully equipped kitchen.",
+    },
+    apt4: {
+      num: 4,
+      title: "Apartment Amsterdam Oost",
+      area: "Residential Area",
+      rate: "€ 160",
+      size: "65sqm, 1-bedroom apartment.",
+      location: "Near Oosterpark and tram connections.",
+      highlights: "Balcony, elevator, separate workspace.",
+    },
+    apt5: {
+      num: 5,
+      title: "Studio Houthavens",
+      area: "Westerpark",
+      rate: "€ 170",
+      size: "42sqm, modern studio.",
+      location: "Close to Westerpark and creative hubs.",
+      highlights: "New build, floor heating, high-speed fiber internet.",
+    },
+    apt6: {
+      num: 6,
+      title: "Apartment Nieuwmarkt",
+      area: "City Centre",
+      rate: "€ 185",
+      size: "58sqm, 1-bedroom apartment.",
+      location: "Central location near metro and restaurants.",
+      highlights: "Historic building, quiet bedroom, smart TV.",
+    },
+    apt7: {
+      num: 7,
+      title: "Studio Gustav Mahlerlaan",
+      area: "Zuidas",
+      rate: "€ 190",
+      size: "45sqm, high-end furnished studio.",
+      location: "Prime Zuidas location, close to corporate offices.",
+      highlights: "Gym access, concierge service, weekly linen change.",
+    },
+    apt8: {
+      num: 8,
+      title: "Apartment IJburg",
+      area: "Waterfront Area",
+      rate: "€ 155",
+      size: "75sqm, 2-bedroom apartment.",
+      location: "Waterfront neighborhood with tram connection.",
+      highlights: "Water view, spacious living area, family-friendly.",
+    },
+    apt9: {
+      num: 9,
+      title: "Studio Sloterdijk",
+      area: "Business Area",
+      rate: "€ 145",
+      size: "35sqm, compact studio.",
+      location: "Direct train connections to Schiphol and city centre.",
+      highlights: "Efficient layout, ideal for business stays.",
+    },
+    apt10: {
+      num: 10,
+      title: "Apartment Amstel River",
+      area: "Riverside",
+      rate: "€ 180",
+      size: "68sqm, 1-bedroom apartment.",
+      location: "Along the Amstel river, peaceful surroundings.",
+      highlights: "River view, balcony, modern open kitchen.",
+    },
+  };
 
-        // Check of Beethovenstraat is aangevinkt
-        if (document.getElementById('apt1').checked) {
-            const prijs = document.getElementById('prijs1').value || '[Prijs]';
-            emailTekst += ⁠ 1. Studio Beethovenstraat 41C\nCentre\n\nRate: € ${prijs} per night (incl. VAT & cleaning)\nSize: 45sqm, fully furnished with a dedicated workspace and high-speed fiber internet.\nLocation: Located just 5 minutes walking distance from Amsterdam Zuid Station.\nHighlights: Weekly cleaning included, private balcony, and state-of-the-art kitchen.\nPhotos: [Link naar fotogalerij]\n\n---\n\n ⁠;
-        }
+  function toggleSelect(lblId) {
+    const lbl = document.getElementById(lblId);
+    const cb = lbl.querySelector('input[type="checkbox"]');
+    lbl.classList.toggle('selected', cb.checked);
+  }
 
-        // Check of Zuidas is aangevinkt (simpel voorbeeld)
-        if (document.getElementById('apt2').checked) {
-            emailTekst += ⁠ 2. Appartement Zuidas 2B\nBusiness District\n\nRate: € 180 per night (incl. VAT & cleaning)\nSize: 60sqm, modern design.\nLocation: Next to WTC.\nHighlights: Gym access included.\nPhotos: [Link naar fotogalerij]\n\n---\n\n ⁠;
-        }
+  function genereerEmail() {
+    const naam = document.getElementById('naamOntvanger').value.trim() || 'Relocatie Agent';
+    const afzender = document.getElementById('naamAfzender').value.trim() || '[Jouw Naam / Bedrijf]';
 
-        emailTekst += ⁠ Laat het me weten of een van deze opties geschikt is voor de klant, dan kan ik deze tijdelijk in optie zetten.\n\nMet vriendelijke groet,\n\n[Jouw Naam/Bedrijf] ⁠;
+    const geselecteerd = Object.keys(apartments).filter(id => document.getElementById(id).checked);
 
-        document.getElementById('emailOutput').value = emailTekst;
+    if (geselecteerd.length === 0) {
+      document.getElementById('emptyWarning').style.display = 'block';
+      return;
     }
+    document.getElementById('emptyWarning').style.display = 'none';
 
-    function kopieerTekst() {
-        const tekstVak = document.getElementById('emailOutput');
-        tekstVak.select();
-        document.execCommand('copy');
-        alert('Tekst is gekopieerd! Je kunt het nu in je e-mail plakken (Ctrl+V of Cmd+V).');
-    }
+    let body = `Beste ${naam},\n\nBedankt voor de aanvraag. Ik heb de beschikbaarheid nagekeken en we hebben de volgende opties beschikbaar voor deze periode:\n\n`;
+
+    geselecteerd.forEach((id, index) => {
+      const a = apartments[id];
+      body += `${index + 1}. ${a.title}\n${a.area}\n\nRate: ${a.rate} per night (incl. VAT & cleaning)\nSize: ${a.size}\nLocation: ${a.location}\nHighlights: ${a.highlights}\nPhotos: [Link naar fotogalerij]\n\n---\n\n`;
+    });
+
+    body += `Laat het me weten of een van deze opties geschikt is voor de klant, dan kan ik deze tijdelijk in optie zetten.\n\nMet vriendelijke groet,\n\n${afzender}`;
+
+    document.getElementById('emailOutput').value = body;
+    const outputArea = document.getElementById('outputArea');
+    outputArea.classList.add('visible');
+    outputArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function kopieerTekst() {
+    const ta = document.getElementById('emailOutput');
+    ta.select();
+    document.execCommand('copy');
+
+    const confirm = document.getElementById('copyConfirm');
+    confirm.classList.add('show');
+    setTimeout(() => confirm.classList.remove('show'), 2500);
+  }
+
+  function resetForm() {
+    document.getElementById('naamOntvanger').value = '';
+    document.getElementById('naamAfzender').value = '';
+    Object.keys(apartments).forEach(id => {
+      document.getElementById(id).checked = false;
+      document.getElementById('lbl-' + id).classList.remove('selected');
+    });
+    document.getElementById('emailOutput').value = '';
+    document.getElementById('outputArea').classList.remove('visible');
+    document.getElementById('emptyWarning').style.display = 'none';
+  }
 </script>
 
 </body>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Short-Stay Voorstel Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; background-color: #f4f4f9; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        textarea { width: 100%; height: 250px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical; }
+        button { background-color: #0056b3; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #004494; }
+        .checkbox-group { margin-bottom: 10px; }
+        .checkbox-group input { margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Voorstel Generator</h2>
+
+    <div class="form-group">
+        <label>Naam ontvanger (bijv. de agent):</label>
+        <input type="text" id="naamOntvanger" placeholder="Beste...">
+    </div>
+
+    <div class="form-group">
+        <label>Selecteer de beschikbare appartementen:</label>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="apt1" value="beethoven"> 
+            <label for="apt1" style="display:inline;">Studio Beethovenstraat 41C (Vul prijs in: € <input type="text" id="prijs1" style="width: 60px; padding: 2px;">)</label>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="apt2" value="zuidas"> 
+            <label for="apt2" style="display:inline;">Appartement Zuidas 2B (Voorbeeld 2)</label>
+        </div>
+    </div>
+
+    <button onclick="genereerEmail()">Maak Voorstel E-mail</button>
+
+    <div class="form-group" style="margin-top: 20px;">
+        <label>Jouw gegenereerde e-mail:</label>
+        <textarea id="emailOutput"></textarea>
+        <button onclick="kopieerTekst()" style="background-color: #28a745;">Kopieer Tekst</button>
+    </div>
+</div>
+
+<script>
+    function genereerEmail() {
+        const naam = document.getElementById('naamOntvanger').value || 'Relocatie Agent';
+        let emailTekst = ⁠ Beste ${naam},\n\nBedankt voor de aanvraag. Ik heb de beschikbaarheid nagekeken en we hebben de volgende uitstekende opties beschikbaar voor deze periode:\n\n ⁠;
+
+        // Check of Beethovenstraat is aangevinkt
+        if (document.getElementById('apt1').checked) {
+            const prijs = document.getElementById('prijs1').value || '[Prijs]';
+            emailTekst += ⁠ 1. Studio Beethovenstraat 41C\nCentre\n\nRate: € ${prijs} per night (incl. VAT & cleaning)\nSize: 45sqm, fully furnished with a dedicated workspace and high-speed fiber internet.\nLocation: Located just 5 minutes walking distance from Amsterdam Zuid Station.\nHighlights: Weekly cleaning included, private balcony, and state-of-the-art kitchen.\nPhotos: [Link naar fotogalerij]\n\n---\n\n ⁠;
+        }
+
+        // Check of Zuidas is aangevinkt (simpel voorbeeld)
+        if (document.getElementById('apt2').checked) {
+            emailTekst += ⁠ 2. Appartement Zuidas 2B\nBusiness District\n\nRate: € 180 per night (incl. VAT & cleaning)\nSize: 60sqm, modern design.\nLocation: Next to WTC.\nHighlights: Gym access included.\nPhotos: [Link naar fotogalerij]\n\n---\n\n ⁠;
+        }
+
+        emailTekst += ⁠ Laat het me weten of een van deze opties geschikt is voor de klant, dan kan ik deze tijdelijk in optie zetten.\n\nMet vriendelijke groet,\n\n[Jouw Naam/Bedrijf] ⁠;
+
+        document.getElementById('emailOutput').value = emailTekst;
+    }
+
+    function kopieerTekst() {
+        const tekstVak = document.getElementById('emailOutput');
+        tekstVak.select();
+        document.execCommand('copy');
+        alert('Tekst is gekopieerd! Je kunt het nu in je e-mail plakken (Ctrl+V of Cmd+V).');
+    }
+</script>
+
+</body>
+</html>
